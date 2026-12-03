@@ -8,18 +8,20 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <header class="site-header">
-    <a class="brand" href="#top">Eisen</a>
+    <a class="brand" href="#top">EWV</a>
     <nav aria-label="Main">
+      <a href="#projects">Work</a>
       <a href="#about">About</a>
       <a href="#skills">Skills</a>
-      <a href="#projects">Projects</a>
-      <a href="#contact">Contact</a>
+      <a href="#wins">Wins</a>
+      <a href="#credentials">Credentials</a>
+      <a class="nav-cta" href="#contact">Contact</a>
     </nav>
   </header>
 
@@ -27,140 +29,197 @@
 
     <!-- HERO -->
     <section class="hero">
-      <svg class="traces" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-        <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <path pathLength="1" style="--i:0" d="M0 90 H240 L300 150 H560 L620 90 H940 L1000 150 H1200"/>
-          <path pathLength="1" style="--i:1" d="M0 250 H120 L180 310 H420 L480 250 H760"/>
-          <path pathLength="1" style="--i:2" d="M1200 280 H980 L920 340 H700 L640 400 H400 L340 460 H0"/>
-          <path pathLength="1" style="--i:3" d="M0 560 H300 L360 600 H820 L880 540 H1200"/>
-          <path pathLength="1" style="--i:4" d="M860 0 V80 L920 140 V260"/>
-          <path pathLength="1" style="--i:5" d="M200 640 V520 L260 460"/>
-        </g>
-        <g fill="currentColor">
-          <circle cx="1000" cy="150" r="9"/><circle cx="760" cy="250" r="9"/>
-          <circle cx="920" cy="260" r="9"/><circle cx="340" cy="460" r="9"/>
-          <circle cx="880" cy="540" r="9"/><circle cx="560" cy="150" r="9"/>
-        </g>
-      </svg>
+      <div class="giant" aria-hidden="true">MAKER</div>
 
-      <div class="hero-inner">
-        <h1>Eisen Weins Vicente</h1>
-        <p class="tagline">Turning hard real-world problems into working hardware and software.</p>
-        <p class="subline">Wired from the circuit up, built to run in the real world.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="#projects">See my projects</a>
-          <a class="btn btn-ghost" href="#contact">Say hello</a>
+      <div class="hero-grid">
+        <div class="hero-text">
+          <p class="hello rise">Hello, I'm</p>
+          <h1 class="rise">Eisen<br>Weins<br>Vicente</h1>
+          <p class="tagline rise">Turning hard real-world problems into working hardware and software.</p>
+          <p class="subline rise">Wired from the circuit up, built to run in the real world.</p>
+          <div class="actions rise">
+            <a class="btn btn-primary" href="#projects">View my work</a>
+            <a class="btn btn-ghost" href="#contact">Get in touch</a>
+          </div>
+        </div>
+
+        <!-- PHOTO: save a portrait (a cutout PNG with a transparent background looks best) as images/eisen.png -->
+        <div class="portrait" id="portrait">
+          <div class="portrait-empty"><span>Your photo goes here<br>images/eisen.png</span></div>
+          <img src="images/eisen.png" alt="Portrait of Eisen Weins Vicente" id="portrait-img">
         </div>
       </div>
 
-      <button class="led" id="led" type="button" aria-pressed="false" aria-label="Power up the circuit">
-        <span class="led-dot"></span>
-        <span class="led-text">Power up</span>
-      </button>
+      <ul class="stats">
+        <li><b>9</b><span>years of honors, Grades 1 to 9</span></li>
+        <li><b>2</b><span>first places at DSTF</span></li>
+        <li><b>9</b><span>leadership roles this school year</span></li>
+      </ul>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="section" id="projects">
+      <h2>Selected projects</h2>
+      <!-- EDIT: fill in what each project does. When you have photos, add <img class="thumb" src="images/photo.jpg" alt="..."> inside a row. -->
+      <ul class="rows">
+        <li class="row">
+          <div class="row-main">
+            <h3>FloodNav</h3>
+            <p>A disaster-resilience project. EDIT: add one or two sentences on the problem it solves and how it works.</p>
+            <p class="meta">Disaster resilience, sensors, web dashboard</p>
+          </div>
+          <div class="row-result">
+            <p class="result-label">Result</p>
+            <p>Promising Technology for Disaster Resilience, 5th Robolution Manila: Robotics and Automation Competition 2026</p>
+          </div>
+        </li>
+
+        <li class="row">
+          <div class="row-main">
+            <h3>MO.V.E.R research</h3>
+            <p>Robotics and Intelligent Machines category research. EDIT: add the research question, what the team built, and what you found.</p>
+            <p class="meta">Research, robotics, intelligent machines</p>
+          </div>
+          <div class="row-result">
+            <p class="result-label">Results</p>
+            <!-- EDIT: confirm DSTF is the division level, and add the regional placement. -->
+            <p><strong>Division:</strong> 1st place, DSTF</p>
+            <p><strong>Regional:</strong> EDIT: add placement</p>
+          </div>
+        </li>
+
+        <li class="row">
+          <div class="row-main">
+            <h3>Kibo Robot Programming Challenge</h3>
+            <p>Programming a robot for the 7th Kibo-RPC. EDIT: add the challenge, your approach, and how your team did.</p>
+            <p class="meta">Programming, robotics, team lead</p>
+          </div>
+          <div class="row-result">
+            <p class="result-label">Role</p>
+            <p>Team leader, 7th Kibo-RPC</p>
+          </div>
+        </li>
+      </ul>
     </section>
 
     <!-- ABOUT -->
     <section class="section" id="about">
       <h2>About me</h2>
-      <div class="about-grid">
-        <div class="prose">
-          <!-- EDIT: write this in Eisen's own voice. Short and real beats long and formal. -->
-          <p>I'm Eisen, a student who likes figuring out how things work and then building a version that actually works. I'm happiest when a problem starts on paper and ends up as something you can hold, power on, and use.</p>
-          <p>I work with both sides of a project: the hardware that senses and moves, and the software that makes sense of it. I'm still learning, and I'm building in public so you can watch it get better.</p>
-          <p>Right now I'm looking for internships and chances to build with people who like hard problems as much as I do.</p>
-        </div>
-        <dl class="facts">
-          <!-- EDIT: keep it general. No home address, phone number, or schedule. -->
-          <div><dt>Studying</dt><dd>High school, science and technology track</dd></div>
-          <div><dt>Based in</dt><dd>Philippines</dd></div>
-          <div><dt>Into</dt><dd>Electronics, robotics, building things from scratch</dd></div>
-          <div><dt>Looking for</dt><dd>Internships and project collaborations</dd></div>
-        </dl>
+      <div class="prose">
+        <!-- EDIT: rewrite in Eisen's own voice. -->
+        <p>I'm a Grade 10 student who likes figuring out how things work and then building a version that actually works. I lead research teams in robotics and intelligent machines, and I've competed in robot sumo, programming challenges, and disaster-resilience tech.</p>
+        <p>I build on both sides of a project: the embedded hardware that senses and moves, and the web and software that makes sense of it. I'm looking for internships and people to build with who like hard problems as much as I do.</p>
       </div>
     </section>
 
     <!-- SKILLS -->
-    <section class="section section-tint" id="skills">
-      <h2>What I work with</h2>
-      <!-- EDIT: replace with the tools Eisen really uses. -->
-      <div class="skills">
-        <div>
-          <h3>Hardware</h3>
-          <ul>
-            <li>Microcontrollers and Raspberry Pi</li>
-            <li>Sensors and wiring</li>
-            <li>Soldering and prototyping</li>
-            <li>Circuit design basics</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Software</h3>
-          <ul>
-            <li>Python</li>
-            <li>HTML, CSS, and JavaScript</li>
-            <li>Git and GitHub</li>
-            <li>Reading data from real sensors</li>
-          </ul>
-        </div>
-      </div>
+    <section class="section" id="skills">
+      <h2>Skills</h2>
+
+      <h3 class="group">Programming languages</h3>
+      <dl class="stack">
+        <div><dt>Web and UI</dt><dd>TypeScript, JavaScript, HTML, CSS</dd></div>
+        <div><dt>Logic, AI, automation, and edge</dt><dd>Python</dd></div>
+        <div><dt>Microcontrollers and systems</dt><dd>C, C++</dd></div>
+        <!-- EDIT: the original note was cut off at "Jav". Confirm this is Java. -->
+        <div><dt>General and app logic</dt><dd>Java</dd></div>
+        <div><dt>Game dev</dt><dd>Lua, Unity</dd></div>
+      </dl>
+
+      <h3 class="group">Software stack</h3>
+      <dl class="stack">
+        <div><dt>Web and cloud</dt><dd>React, TypeScript, Vite, Tailwind CSS, Firebase and Cloud Firestore (plus hybrid local storage), Resend, Vercel</dd></div>
+        <div><dt>Embedded and robotics</dt><dd>Arduino IDE, ESP-NOW with ESP32 and Arduino toolchains, Raspberry Pi OS, OpenCV, Flask</dd></div>
+        <div><dt>Desktop and automation</dt><dd>Python (PyQt5, PyAudio, SpeechRecognition, yt-dlp), trading and market analysis scripts</dd></div>
+        <div><dt>Game dev and 3D/CAD</dt><dd>Unity Engine, Roblox Studio, Blender, Tinkercad, Canva</dd></div>
+        <div><dt>Dev environments</dt><dd>VS Code, GitHub Codespaces</dd></div>
+      </dl>
     </section>
 
-    <!-- PROJECTS -->
-    <section class="section" id="projects">
-      <h2>Projects</h2>
-      <p class="lead">A few things I've built. Placeholders for now, more coming soon.</p>
+    <!-- WINS -->
+    <section class="section" id="wins">
+      <h2>Wins so far</h2>
+      <ul class="wins">
+        <li><span class="year">2026</span><span>FloodNav won Promising Technology for Disaster Resilience at the 5th Robolution Manila: Robotics and Automation Competition</span></li>
+        <li><span class="year">2026</span><span>2nd place, E-Robot Quiz Bee, 5th Robolution Manila</span></li>
+        <li><span class="year">2026-27</span><span>1st place in Research (MO.V.E.R), Robotics and Intelligent Machines category, DSTF</span></li>
+        <li><span class="year">2025-26</span><span>1st place, Sumo Bot Robotics (JHS category), DSTF</span></li>
+        <li><span class="year">2025-26</span><span>Jury Award and 3rd place at Robosim (Junior High School Group Category)</span></li>
+        <li><span class="year">2025-26</span><span>5th place, E-Robo Quiz Bee, 4th Regional Robolution</span></li>
+        <li><span class="year">Earlier</span><span>Silver awardee, 2nd National Scientific Challenge, and 2nd International Kangaroo Mathematics Competition</span></li>
+      </ul>
+    </section>
 
-      <!-- EDIT: copy one <article class="project"> block per project. Swap in a real image by replacing the .shot div with <img class="shot" src="images/your-photo.jpg" alt="Describe the photo">. -->
-      <div class="projects">
-        <article class="project">
-          <div class="shot" role="img" aria-label="Placeholder image for project one"></div>
-          <div class="project-body">
-            <h3>Project title goes here</h3>
-            <p>One or two sentences: the problem you wanted to solve, what you built, and what happened when you tested it.</p>
-            <ul class="tags"><li>Hardware</li><li>Python</li><li>Sensors</li></ul>
-            <a class="text-link" href="#">View project</a>
+    <!-- CREDENTIALS -->
+    <section class="section" id="credentials">
+      <h2>Credentials</h2>
+      <div class="creds">
+        <details open>
+          <summary>Leadership</summary>
+          <div class="cred-body">
+            <h3>This school year (SY 2026-2027)</h3>
+            <ul>
+              <li>Robotics and Intelligent Machines Research Team Leader</li>
+              <li>Sentience Technical Co-Head</li>
+              <li>Ekklesia Technical Head</li>
+              <li>IRYS Junior Tech Advisor</li>
+              <li>Treasurer, Lunduyan and Red Cross Youth</li>
+              <li>Auditor, BOOKLAT and YRG</li>
+              <li>Class Peace Officer, 10-Pascal</li>
+            </ul>
+            <h3>Earlier</h3>
+            <ul>
+              <li>Life Science Research Team Leader (SY 2024-2025)</li>
+              <li>Team leader, 7th Kibo Robot Programming Challenge</li>
+              <li>Class officer every year since Grade 1, including Class President of 5-Grace</li>
+              <li>IRYS Junior Tech Advisor and Peer Facilitator (SY 2025-2026)</li>
+            </ul>
           </div>
-        </article>
-
-        <article class="project">
-          <div class="shot" role="img" aria-label="Placeholder image for project two"></div>
-          <div class="project-body">
-            <h3>Another project title</h3>
-            <p>Say what it does in plain words. Add a result if you have one: how fast, how accurate, who it helped.</p>
-            <ul class="tags"><li>Web</li><li>JavaScript</li></ul>
-            <a class="text-link" href="#">View project</a>
+        </details>
+        <details>
+          <summary>Academics</summary>
+          <div class="cred-body">
+            <ul>
+              <li>With Honors every year from Grade 1 to Grade 9, with High Honors in Grades 1 to 3</li>
+              <li>Graduated elementary as Salutatorian</li>
+              <li>Many Best in Math, Science, Computer Skills, and English awards</li>
+              <li>MathChiever Award, Third Quarter SY 2024-2025</li>
+              <li>2nd place, ECONTRA Quiz Bee (school-based), and 1st place, B.E.R.T. Quiz Bee</li>
+            </ul>
           </div>
-        </article>
-
-        <article class="project">
-          <div class="shot" role="img" aria-label="Placeholder image for project three"></div>
-          <div class="project-body">
-            <h3>A third project</h3>
-            <p>School research, a competition entry, or a weekend build all count. Show the thinking, not just the result.</p>
-            <ul class="tags"><li>Research</li><li>Prototype</li></ul>
-            <a class="text-link" href="#">View project</a>
+        </details>
+        <details>
+          <summary>Events and experience</summary>
+          <div class="cred-body">
+            <ul>
+              <li>Observer, World Robotics Olympiad Asia Pacific Open Championship 2025</li>
+              <li>Participant, Circuit: Robotics Roadshow, and Young Inventors Competition workshop</li>
+              <li>Participant, Mobile Controlled E-Robot V1 and E-Robot V1, 4th Regional Robolution</li>
+              <li>Attended RCY CPR Caravan</li>
+              <li>Boy Scout of the Philippines (SY 2015-2016)</li>
+              <li>Loyalty Awardee (SY 2022-2023) and Behavioral Award (SY 2021-2022)</li>
+            </ul>
           </div>
-        </article>
+        </details>
       </div>
     </section>
 
     <!-- CONTACT -->
-    <section class="section section-dark" id="contact">
-      <h2>Let's build something</h2>
-      <p class="lead">Got an internship, a project, or a problem worth solving? Send me a message.</p>
-      <!-- EDIT: use a dedicated email for this site, not a personal or school one. -->
-      <div class="actions">
-        <a class="btn btn-primary" href="mailto:your.email@example.com">your.email@example.com</a>
-        <a class="btn btn-ghost" href="https://github.com/your-username" rel="noopener">GitHub</a>
+    <section class="section" id="contact">
+      <div class="contact-card">
+        <h2>Let's build something</h2>
+        <p>Got an internship, a project, or a problem worth solving? Send me a message.</p>
+        <!-- EDIT: consider a dedicated email just for this site. Add GitHub username and Facebook link when ready. -->
+        <div class="actions">
+          <a class="btn btn-primary" href="mailto:zoiduuusssZ@gmail.com">zoiduuusssZ@gmail.com</a>
+          <a class="btn btn-ghost" href="https://github.com/your-username" rel="noopener">GitHub</a>
+        </div>
       </div>
     </section>
 
   </main>
 
-  <footer class="site-footer">
-    <p>&copy; <span id="year">2026</span> Eisen Weins Vicente</p>
-  </footer>
-
+  <footer class="site-footer"><p>&copy; <span id="year">2026</span> Eisen Weins Vicente</p></footer>
   <script src="script.js"></script>
 </body>
 </html>
