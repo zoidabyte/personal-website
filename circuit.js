@@ -17,7 +17,7 @@
 
   let W = 0, H = 0, dpr = 1, paths = [], pulses = [], ripples = [];
   let raf = 0, last = 0, nextSpawn = 0, onScreen = true;
-  const pointer = { x: 0, y: 0, on: false };
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0, g: 0, on: false };
   const rand = (a, b) => a + Math.random() * (b - a);
 
   function build() {
@@ -95,6 +95,9 @@
       }
     }
     pulses = pulses.filter(u => !(u.hit && (u.dir > 0 ? u.d > u.p.total + TAIL : u.d < -TAIL)));
+    pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt / 90);
+    pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt / 90);
+    pointer.g += ((pointer.on ? 1 : 0) - pointer.g) * Math.min(1, dt / 220);
     for (const r of ripples) r.t += dt;
     ripples = ripples.filter(r => r.t < 700);
   }
@@ -120,14 +123,14 @@
     ctx.stroke();
 
     // traces near the cursor light up
-    if (pointer.on) {
+    if (pointer.g > 0.01) {
       ctx.lineWidth = 2;
       for (const p of paths) {
         for (let i = 1; i < p.pts.length; i++) {
           const a = p.pts[i - 1], b = p.pts[i];
-          const d = Math.hypot((a[0] + b[0]) / 2 - pointer.x, (a[1] + b[1]) / 2 - pointer.y);
+          const d = Math.hypot((a[0] + b[0]) / 2 - pointer.sx, (a[1] + b[1]) / 2 - pointer.sy);
           if (d < GLOW_RADIUS) {
-            ctx.strokeStyle = `rgba(${RGB},${((1 - d / GLOW_RADIUS) * 0.6).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(${RGB},${((1 - d / GLOW_RADIUS) * 0.6 * pointer.g).toFixed(3)})`;
             ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
           }
         }
@@ -192,7 +195,9 @@
 
   hero.addEventListener("pointermove", e => {
     const r = canvas.getBoundingClientRect();
-    pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top; pointer.on = true;
+    pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top;
+    if (!pointer.on && pointer.g < 0.02) { pointer.sx = pointer.x; pointer.sy = pointer.y; }
+    pointer.on = true;
   }, { passive: true });
   hero.addEventListener("pointerleave", () => { pointer.on = false; });
   hero.addEventListener("pointerdown", e => {
