@@ -7,7 +7,8 @@
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = document.documentElement.classList.contains("reduced");
+  console.info("[circuit] " + (reduce ? "reduced motion is ON, showing a still board (add ?motion=on to the URL to see it move)" : "running"));
   const RGB = "134,180,224";            // keep in sync with --accent
   const GRID = 44;
   const TAIL = 120, STEPS = 12, GLOW_RADIUS = 170;
@@ -59,7 +60,7 @@
   const spawn = (p, d, dir) => { if (pulses.length < 40) pulses.push({ p, d, dir, speed: rand(170, 300), hit: false }); };
 
   function spawnRandom() {
-    if (!paths.length || pulses.length > 16) return;
+    if (!paths.length || pulses.length > 22) return;
     const p = paths[(Math.random() * paths.length) | 0];
     const dir = Math.random() < 0.5 ? 1 : -1;
     spawn(p, dir > 0 ? 0 : p.total, dir);
@@ -104,7 +105,7 @@
     ctx.lineCap = "round"; ctx.lineJoin = "round";
 
     // dim traces, one batched stroke
-    ctx.strokeStyle = `rgba(${RGB},.12)`; ctx.lineWidth = 1.5; ctx.beginPath();
+    ctx.strokeStyle = `rgba(${RGB},.24)`; ctx.lineWidth = 1.6; ctx.beginPath();
     for (const p of paths) {
       ctx.moveTo(p.pts[0][0], p.pts[0][1]);
       for (let i = 1; i < p.pts.length; i++) ctx.lineTo(p.pts[i][0], p.pts[i][1]);
@@ -112,7 +113,7 @@
     ctx.stroke();
 
     // vias at both ends of each trace
-    ctx.strokeStyle = `rgba(${RGB},.22)`; ctx.beginPath();
+    ctx.strokeStyle = `rgba(${RGB},.4)`; ctx.beginPath();
     for (const p of paths) {
       for (const e of [p.pts[0], p.pts[p.pts.length - 1]]) { ctx.moveTo(e[0] + 3, e[1]); ctx.arc(e[0], e[1], 3, 0, 6.2832); }
     }
@@ -148,7 +149,7 @@
         prev = cur;
       }
       if (head) {
-        ctx.fillStyle = `rgba(${RGB},.22)`; ctx.beginPath(); ctx.arc(head[0], head[1], 7, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = `rgba(${RGB},.3)`; ctx.beginPath(); ctx.arc(head[0], head[1], 9, 0, 6.2832); ctx.fill();
         ctx.fillStyle = "#e7f1fb"; ctx.beginPath(); ctx.arc(head[0], head[1], 2.4, 0, 6.2832); ctx.fill();
       }
     }
@@ -168,7 +169,7 @@
     const dt = Math.min(50, ts - (last || ts));
     last = ts;
     nextSpawn -= dt;
-    if (nextSpawn <= 0) { spawnRandom(); nextSpawn = rand(320, 680); }
+    if (nextSpawn <= 0) { spawnRandom(); nextSpawn = rand(200, 460); }
     step(dt);
     draw();
     raf = requestAnimationFrame(frame);
@@ -201,5 +202,6 @@
   });
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) start(); }).observe(hero);
   document.addEventListener("visibilitychange", start);
+  for (let k = 0; k < 4; k++) spawnRandom(); // start with some signals already running
   start();
 })();

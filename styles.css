@@ -1,3 +1,4 @@
+/* Cool grey-blue palette. Change --accent (and RGB in circuit.js) to restyle the whole site. */
 :root {
   --accent: #86b4e0;
   --accent-ink: #0a1118;
@@ -162,10 +163,9 @@ html.js .reveal.in { opacity: 1; transform: none; filter: none; }
   .wins li { grid-template-columns: 1fr; gap: .2rem; }
 }
 
-/* Reduced motion: everything is simply there, no movement */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .rise, .circuit, .giant { animation: none; opacity: 1; transform: none; filter: none; }
-  html.js .reveal { opacity: 1; transform: none; filter: none; transition-duration: 0s; }
-  .btn, .icon-links a, .socials a, .site-header nav a, .creds summary { transition: none; }
-}
+/* Reduced motion (set by the script in <head>; add ?motion=on to the URL to test full motion).
+   Movement is replaced by a plain fade, nothing slides or blurs. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html.reduced .rise { transform: none; filter: none; animation-name: fade; animation-duration: 400ms; }
+html.reduced.js .reveal { transform: none; filter: none; transition-property: opacity, background-color, color; transition-duration: 300ms, var(--t-micro), var(--t-micro); }
+html.reduced .btn:hover, html.reduced .icon-links a:hover { transform: none; }

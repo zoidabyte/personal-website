@@ -1,4 +1,4 @@
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduce = document.documentElement.classList.contains("reduced");
 
 // Footer year
 document.getElementById("year").textContent = new Date().getFullYear();
@@ -21,7 +21,7 @@ const targets = document.querySelectorAll(
 );
 targets.forEach(el => el.classList.add("reveal"));
 
-if (reduce || !("IntersectionObserver" in window)) {
+if (!("IntersectionObserver" in window)) {
   targets.forEach(el => el.classList.add("in"));
 } else {
   const io = new IntersectionObserver((entries) => {
