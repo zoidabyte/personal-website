@@ -1,11 +1,12 @@
-import SplitText from "./SplitText";
+import Typed from "./Typed";
 import { journey } from "../data/content";
 
 export default function Journey() {
   return (
     <section className="section" id="journey">
-      <SplitText as="h2" text="How I got here" swarm />
+      <Typed as="h2" text="How I got here" />
       <ol className="timeline">
+        <span className="tl-track" data-swarm-target="" data-swarm-action="line" aria-hidden="true" />
         <span className="tl-fill" aria-hidden="true" />
         {journey.map(j => (
           <li key={j.year} data-swarm-target>

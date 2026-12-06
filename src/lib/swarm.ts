@@ -9,6 +9,10 @@
      type     I-beam cursor types lines of text into the box
      trace    pen tool traces the outline around the element
      comment  drops a comment pin with a short note
+   Plus three "real" modes that drive the actual page through the onWork callback:
+     type     on elements marked data-typewriter, the real text is typed out letter by letter
+     move     on elements marked data-reorder (+ data-dy), the real element is dragged into place
+     line     (data-swarm-action="line") a pen draws a long line from top to bottom
 
    Everything is drawn on ONE fixed canvas (pointer-events: none), so the DOM is never touched except for the
    single attribute the caller sets in onSnap(). Cursors are capped, the loop stops itself when nothing is on
@@ -25,11 +29,13 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeInCubic = (t: number) => t * t * t;
 
 const P_ARROW = new Path2D("M0 0 L0 16 L4.2 12.2 L7.2 18.8 L9.9 17.6 L6.9 11.2 L12.5 11.2 Z");
 const P_IBEAM = new Path2D("M-3.5 -9 H3.5 M-3.5 9 H3.5 M0 -9 V9");
 const P_RESIZE = new Path2D("M-8 -8 L-1.5 -8 L-8 -1.5 Z M8 8 L1.5 8 L8 1.5 Z M-5 -5 L5 5");
+const P_PEN = new Path2D("M0 0 L2 -6 L9 -13 L12 -10 L5 -3 Z");
 const P_MOVE = new Path2D("M0 -10 L3.5 -5.5 H-3.5 Z M0 10 L3.5 5.5 H-3.5 Z M-10 0 L-5.5 -3.5 V3.5 Z M10 0 L5.5 -3.5 V3.5 Z M0 -6 V6 M-6 0 H6");
 
 const NAMES = ["Python", "ESP32", "React", "OpenCV", "Arduino", "Vite", "Flask", "Firebase", "Unity", "Blender",
@@ -38,23 +44,26 @@ const COLORS = ["#86b4e0", "#7ad3c4", "#b7a5f5", "#f4a9bd", "#f2c879", "#9bd98f"
 const NOTES = ["looks good", "ship it", "nice", "clean", "love this", "adding this", "solid", "so smooth"];
 const GUIDE = "255,110,170";
 
-export type SwarmAction = "drag" | "resize" | "move" | "type" | "trace" | "comment";
-const ALL_ACTIONS: SwarmAction[] = ["drag", "resize", "move", "type", "trace", "comment"];
-type Tool = "arrow" | "ibeam" | "resize" | "move";
-const TOOL: Record<SwarmAction, Tool> = { drag: "arrow", resize: "resize", move: "move", type: "ibeam", trace: "arrow", comment: "arrow" };
+export type SwarmAction = "drag" | "resize" | "move" | "type" | "trace" | "comment" | "line";
+const RANDOM_ACTIONS: SwarmAction[] = ["drag", "resize", "move", "type", "trace", "comment"];   // "line" is only used when asked for
+type Tool = "arrow" | "ibeam" | "resize" | "move" | "pen";
+const TOOL: Record<SwarmAction, Tool> = { drag: "arrow", resize: "resize", move: "move", type: "ibeam", trace: "arrow", comment: "arrow", line: "pen" };
 
 type Vec = { x: number; y: number };
 type Rect = { x: number; y: number; w: number; h: number };
 export type SnapInfo = { instant: boolean };
+/** Lets the caller drive the real page during an action. e is the eased progress (0..1).
+    "peek" must have no side effects; for "type" it returns the caret position in viewport coordinates. */
+export type WorkFn = (el: HTMLElement, action: SwarmAction, e: number, phase: "peek" | "start" | "tick" | "end") => Vec | void;
 export type RunOptions = {
   cursors: number; stagger: [number, number]; hop: [number, number]; delay: number; actions: SwarmAction[];
-  onSnap: (el: HTMLElement, info: SnapInfo) => void;
+  onSnap: (el: HTMLElement, info: SnapInfo) => void; onWork?: WorkFn;
 };
 type Job = { left: number; resolve: () => void };
 type Pin = { t: number; text: string; color: string };
 type Box = {
   x: number; y: number; w: number; h: number; alpha: number; done: boolean; fadeAt: number; grow: number;
-  handles: boolean; trace: number; lines: number[]; lineW: number[]; guides: Rect | null; pin: Pin | null;
+  handles: boolean; trace: number; lines: number[]; lineW: number[]; guides: Rect | null; pin: Pin | null; hidden: boolean;
 };
 type State = "wait" | "fly" | "draw" | "hold" | "idle" | "gone";
 type Cursor = {
@@ -62,7 +71,7 @@ type Cursor = {
   state: State; t0: number; dur: number; el: HTMLElement | null; box: Box | null; rect: Rect;
   worked: boolean; wandered: boolean; exiting: boolean; seed: number;
   p0: Vec; p1: Vec; c1: Vec; c2: Vec; nx: number; ny: number; amp: number;
-  action: SwarmAction; last: SwarmAction | null; tool: Tool; inner: Rect; ghost: Vec; note: string; work: number;
+  action: SwarmAction; last: SwarmAction | null; tool: Tool; inner: Rect; ghost: Vec; note: string; work: number; real: boolean; dy: number;
 };
 
 export type SwarmOptions = {
@@ -124,7 +133,7 @@ export class SwarmBuilder {
 
   /** Start a build. Resolves when every target has snapped and every cursor has left. */
   run(targets: HTMLElement[], opts: Partial<RunOptions> & Pick<RunOptions, "onSnap">): Promise<void> {
-    const o: RunOptions = { cursors: 8, stagger: [40, 70], hop: [380, 720], delay: 0, actions: ALL_ACTIONS, ...opts };
+    const o: RunOptions = { cursors: 8, stagger: [40, 70], hop: [380, 720], delay: 0, actions: RANDOM_ACTIONS, ...opts };
     const n = Math.min(o.cursors, this.max - this.cursors.length);
     return new Promise<void>(resolve => {
       if (n <= 0) { targets.forEach(el => o.onSnap(el, { instant: false })); resolve(); return; }
@@ -160,7 +169,7 @@ export class SwarmBuilder {
       x: p.x, y: p.y + sy, queue, o, job, state: "wait", t0: startAt, dur: 0, el: null, box: null, rect: zr,
       worked: false, wandered: false, exiting: false, seed: Math.random() * TAU,
       p0: zero, p1: zero, c1: zero, c2: zero, nx: 0, ny: 0, amp: 0,
-      action: "drag", last: null, tool: "arrow", inner: zr, ghost: zero, note: "", work: 0,
+      action: "drag", last: null, tool: "arrow", inner: zr, ghost: zero, note: "", work: 0, real: false, dy: 0,
     };
   }
 
@@ -175,7 +184,7 @@ export class SwarmBuilder {
   private measure(el: HTMLElement): Rect {
     const r = el.getBoundingClientRect();
     // targets sit slightly scaled down until they snap in, so grow the box back to the final size
-    const s = el.hasAttribute("data-built") ? 1 : 1 / this.scaleFrom;
+    const s = el.hasAttribute("data-built") || el.getAttribute("data-swarm-action") === "line" ? 1 : 1 / this.scaleFrom;
     const w = r.width * s, h = r.height * s;
     return { x: r.left + r.width / 2 - w / 2, y: r.top + r.height / 2 - h / 2 + this.getScroll(), w, h };
   }
@@ -197,7 +206,7 @@ export class SwarmBuilder {
   }
 
   private newBox(): Box {
-    return { x: 0, y: 0, w: 0, h: 0, alpha: 0, done: false, fadeAt: 0, grow: 0, handles: false, trace: 1, lines: [], lineW: [], guides: null, pin: null };
+    return { x: 0, y: 0, w: 0, h: 0, alpha: 0, done: false, fadeAt: 0, grow: 0, handles: false, trace: 1, lines: [], lineW: [], guides: null, pin: null, hidden: false };
   }
 
   private next(c: Cursor, now: number) {
@@ -206,8 +215,12 @@ export class SwarmBuilder {
       if (r.w < 2 || r.h < 2) { c.o.onSnap(el, { instant: true }); continue; }   // hidden element
       c.el = el; c.worked = true; c.rect = r;
 
+      const forcedRaw = el.getAttribute("data-swarm-action") as SwarmAction | null;
+      const forced = forcedRaw && (forcedRaw === "line" || RANDOM_ACTIONS.includes(forcedRaw)) ? forcedRaw : null;
       const pool = c.o.actions.length > 1 ? c.o.actions.filter(a => a !== c.last) : c.o.actions;
-      const action = pick(pool); c.action = action; c.last = action;
+      const action: SwarmAction = forced ?? pick(pool); c.action = action; c.last = action;
+      c.real = (action === "type" && el.hasAttribute("data-typewriter")) || (action === "move" && el.hasAttribute("data-reorder")) || action === "line";
+      const sy = this.getScroll();
 
       const b = this.newBox(); c.box = b; this.boxes.push(b);
       b.x = r.x; b.y = r.y;
@@ -222,14 +235,28 @@ export class SwarmBuilder {
           start = { x: c.inner.x + c.inner.w, y: c.inner.y + c.inner.h }; dur = 560; break;
         }
         case "move": {
+          if (c.real) {                          // the real element is displaced by data-dy; drag it back into place
+            c.dy = parseFloat(el.getAttribute("data-dy") ?? "0") || 0;
+            c.rect = { x: r.x, y: r.y - c.dy, w: r.w, h: r.h };
+            Object.assign(b, { x: r.x, y: r.y, w: r.w, h: r.h, handles: true });
+            start = { x: r.x + r.w / 2, y: r.y + r.h / 2 }; dur = 760; break;
+          }
           c.ghost = { x: (Math.random() < 0.5 ? -1 : 1) * rand(50, 110), y: rand(-36, 36) };
           Object.assign(b, { x: r.x + c.ghost.x, y: r.y + c.ghost.y, w: r.w, h: r.h, handles: true });
           start = { x: b.x + r.w / 2, y: b.y + r.h / 2 }; dur = 680; break;
         }
         case "type": {
+          if (c.real) {                          // type the element's real text: start at the first letter
+            const caret = c.o.onWork?.(el, "type", 0, "peek");
+            start = caret ? { x: caret.x, y: caret.y + sy } : { x: r.x + 14, y: r.y + 16 };
+            dur = clamp(Number(el.getAttribute("data-chars") ?? 40) * 26, 650, 2400); break;
+          }
           const n = clamp(Math.round(r.h / 26), 1, 3);
           b.lines = Array(n).fill(0); b.lineW = Array.from({ length: n }, () => rand(0.55, 0.95));
           start = { x: r.x + 14, y: r.y + 16 }; dur = 600 + n * 220; break;
+        }
+        case "line": {                           // a pen draws a long line from top to bottom
+          b.hidden = true; start = { x: r.x + r.w / 2, y: r.y }; dur = clamp(r.h * 1.6, 900, 2200); break;
         }
         case "comment": start = { x: r.x + r.w, y: r.y }; dur = 900; c.note = pick(NOTES); break;
       }
@@ -263,6 +290,7 @@ export class SwarmBuilder {
           else if (c.el && c.box) {
             c.state = "draw"; c.t0 = now; c.dur = c.work;
             c.tool = TOOL[c.action]; c.box.alpha = 1;
+            if (c.real) c.o.onWork?.(c.el, c.action, 0, "start");
           } else { c.state = "idle"; c.t0 = now; c.dur = rand(300, 800); }
         }
         break;
@@ -298,6 +326,14 @@ export class SwarmBuilder {
         break;
       }
       case "move": {
+        if (c.real && c.el) {                    // drag the real element into its slot
+          const e = easeInOutCubic(t), dyNow = c.dy * (1 - e);
+          b.x = r.x; b.y = r.y + dyNow; b.w = r.w; b.h = r.h;
+          c.x = b.x + r.w / 2; c.y = b.y + r.h / 2;
+          b.guides = Math.abs(dyNow) < 20 ? r : null;
+          c.o.onWork?.(c.el, "move", e, "tick");
+          break;
+        }
         const e = easeOutCubic(t), gx = c.ghost.x * (1 - e), gy = c.ghost.y * (1 - e);
         b.x = r.x + gx; b.y = r.y + gy; b.w = r.w; b.h = r.h;
         c.x = b.x + r.w / 2; c.y = b.y + r.h / 2;
@@ -305,6 +341,13 @@ export class SwarmBuilder {
         break;
       }
       case "type": {
+        if (c.real && c.el) {                    // real typing: the caret position comes from the page
+          const grow = easeOutQuart(clamp(t / 0.12, 0, 1));
+          b.w = r.w * grow; b.h = r.h * grow;
+          const caret = c.o.onWork?.(c.el, "type", clamp((t - 0.12) / 0.88, 0, 1), "tick");
+          if (caret) { c.x = caret.x; c.y = caret.y + this.getScroll(); }
+          break;
+        }
         const grow = easeOutQuart(clamp(t / 0.25, 0, 1)), n = b.lines.length;
         b.w = r.w * grow; b.h = r.h * grow;
         const p = clamp((t - 0.25) / 0.75, 0, 1) * n;
@@ -318,6 +361,12 @@ export class SwarmBuilder {
         b.w = r.w; b.h = r.h; b.trace = e; c.x = pt.x; c.y = pt.y;
         break;
       }
+      case "line": {
+        const e = easeInOutCubic(t);
+        c.x = r.x + r.w / 2 + Math.sin(e * 18) * 3; c.y = r.y + r.h * e;
+        if (c.el) c.o.onWork?.(c.el, "line", e, "tick");
+        break;
+      }
       case "comment": {
         b.w = r.w; b.h = r.h; b.alpha = clamp(t / 0.2, 0, 1);
         c.x = r.x + r.w; c.y = r.y;
@@ -325,7 +374,9 @@ export class SwarmBuilder {
         break;
       }
     }
-    if (t >= 1) { b.done = true; b.guides = null; c.state = "hold"; c.t0 = now; c.dur = c.action === "type" || c.action === "comment" ? 160 : 90; }
+    if (t >= 1) {
+      if (c.real && c.el) c.o.onWork?.(c.el, c.action, 1, "end");
+      b.done = true; b.guides = null; c.state = "hold"; c.t0 = now; c.dur = c.action === "type" || c.action === "comment" ? 160 : 90; }
   }
 
   private frame = (now: number) => {
@@ -365,7 +416,7 @@ export class SwarmBuilder {
   private drawBox(b: Box, sy: number) {
     const ctx = this.ctx, g = b.grow;
     const x = Math.round(b.x - g) + 0.5, y = Math.round(b.y - sy - g) + 0.5, w = Math.round(b.w + g * 2), h = Math.round(b.h + g * 2);
-    if (w < 1 || h < 1 || y > this.h + 40 || y + h < -40) return;
+    if (b.hidden || w < 1 || h < 1 || y > this.h + 40 || y + h < -40) return;
     ctx.globalAlpha = b.alpha;
 
     if (b.guides) {                                           // alignment guides while a box is being moved
@@ -429,11 +480,11 @@ export class SwarmBuilder {
       ctx.fillStyle = c.color; ctx.fill(P_ARROW);
       ctx.lineWidth = 1.2; ctx.strokeStyle = "#fff"; ctx.stroke(P_ARROW);
     } else {
-      const path = c.tool === "ibeam" ? P_IBEAM : c.tool === "resize" ? P_RESIZE : P_MOVE;
+      const path = c.tool === "ibeam" ? P_IBEAM : c.tool === "resize" ? P_RESIZE : c.tool === "pen" ? P_PEN : P_MOVE;
       ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 4; ctx.stroke(path);       // outline for contrast
       ctx.strokeStyle = c.color; ctx.lineWidth = 1.8; ctx.stroke(path);
       if (c.tool !== "ibeam") { ctx.fillStyle = c.color; ctx.fill(path); }
-      tagX = 12; tagY = 12;
+      tagX = c.tool === "pen" ? 14 : 12; tagY = c.tool === "pen" ? 2 : 12;
     }
     const font = "700 11px Manrope, system-ui, sans-serif", pw = this.textWidth(c.name, font) + 14;
     this.roundRect(tagX, tagY, pw, 18, 9); ctx.fillStyle = c.color; ctx.fill();

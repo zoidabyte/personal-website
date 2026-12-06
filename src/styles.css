@@ -80,7 +80,7 @@ html:not(.swarm) .circuit, html.go .circuit { animation: fade 1600ms var(--ease-
 .giant { position: absolute; z-index: 0; right: clamp(0rem, 3vw, 3rem); top: 4.5rem; font-family: var(--font-display); font-size: clamp(8rem, 27vw, 23rem); line-height: .95; letter-spacing: .02em; color: transparent; background: linear-gradient(180deg, rgba(134,180,224,.3), rgba(134,180,224,.03) 88%); -webkit-background-clip: text; background-clip: text; pointer-events: none; user-select: none; opacity: 0; will-change: transform; }
 html:not(.swarm) .giant, html.go .giant { animation: fade 1200ms var(--ease-out) 200ms forwards; }
 @keyframes fade { to { opacity: 1; } }
-.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr .95fr; align-items: end; gap: 1rem; min-height: min(78svh, 720px); pointer-events: none; }
+.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: end; gap: 1rem; min-height: min(78svh, 720px); pointer-events: none; }
 .hero-grid > * { pointer-events: auto; }
 .hero-text { align-self: center; padding-bottom: 2.5rem; }
 .status { display: flex; align-items: center; gap: .6rem; color: var(--text); font-size: .95rem; font-weight: 500; margin-bottom: 1rem; }
@@ -106,8 +106,8 @@ html.swarm [data-built] .split .w > span, html.swarm .split[data-built] .w > spa
 .icon-links a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; color: var(--muted); box-shadow: var(--ring); transform: translate3d(var(--mx), var(--my), 0); transition: color var(--t-micro) var(--ease), box-shadow var(--t-micro) var(--ease), transform 300ms var(--ease-out), background-color var(--t-micro) var(--ease); }
 .icon-links a:hover { color: var(--accent); box-shadow: var(--ring-hover); background: var(--surface); transform: translate3d(var(--mx), calc(var(--my) - 3px), 0); }
 
-.portrait { position: relative; justify-self: center; align-self: end; width: min(100%, 480px); aspect-ratio: 4 / 5; }
-.portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+/* Photo size: change --portrait-h (height) and --portrait-w (max width). Two photos share the width side by side. */
+.portrait { --portrait-h: clamp(800px, 80svh, 740px); --portrait-w: 760px; position: relative; justify-self: center; align-self: end; display: flex; align-items: flex-end; gap: .1rem; width: min(100%, var(--portrait-w)); height: var(--portrait-h); }
 .portrait-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: .95rem; border-radius: 16px; background: var(--surface); box-shadow: var(--ring); }
 
 .stats { position: relative; z-index: 1; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); background: var(--bg); }
@@ -163,7 +163,7 @@ html.swarm .loader { position: fixed; inset: 0; z-index: 60; display: grid; plac
 
 /* Journey timeline */
 .timeline { position: relative; list-style: none; padding: 0 0 0 2.2rem; }
-.timeline::before { content: ""; position: absolute; left: 5px; top: .6rem; bottom: .6rem; width: 2px; background: var(--border); }
+.tl-track { position: absolute; left: 5px; top: .6rem; bottom: .6rem; width: 2px; background: var(--border); }
 .tl-fill { position: absolute; left: 5px; top: .6rem; bottom: .6rem; width: 2px; background: var(--accent); transform: scaleY(0); transform-origin: top; will-change: transform; }
 .timeline li { position: relative; padding-bottom: 2.4rem; }
 .timeline li:last-child { padding-bottom: 0; }
@@ -238,7 +238,7 @@ details[open] .cred-body { animation: openIn 400ms var(--ease-out); }
   .site-header .nav-cta { margin-top: .8rem; text-align: center; border-bottom: 0; }
   .hero-grid { grid-template-columns: 1fr; min-height: 0; }
   .hero-text { padding-bottom: 0; }
-  .portrait { width: min(100%, 360px); }
+  .portrait { --portrait-h: clamp(300px, 70vw, 520px); }
   .giant { right: 0; top: 7rem; }
   .about-grid, .row, .contact-card, .bring { grid-template-columns: 1fr; gap: 1.2rem; }
   .stack > div { grid-template-columns: 1fr; gap: .2rem; }
@@ -250,8 +250,6 @@ details[open] .cred-body { animation: openIn 400ms var(--ease-out); }
   .wins li { grid-template-columns: 1fr; gap: .2rem; }
 }
 
-/* Reduced motion (set by the script in <head>; add ?motion=on to the URL to test full motion).
-   No Lenis, no cursors, no drifting specks, nothing slides: content just fades in. */
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 html.reduced { scroll-behavior: auto; }
 html.reduced .dot::after { animation: none; display: none; }
@@ -260,6 +258,17 @@ html.reduced .row:hover .row-main, html.reduced .row:hover .row-result, html.red
 html.reduced details[open] .cred-body { animation: none; }
 html.reduced .tl-fill { transform: scaleY(1); }
 
+/* Real typing, rearranging and line-drawing (driven by the swarm hook through attributes) */
+.typewriter .tw { white-space: nowrap; }
+.typewriter[data-typing] .ch:not([data-on]) { visibility: hidden; }
+html.swarm .tl-track[data-swarm-target] { opacity: 1; transform: none; transition: none; clip-path: inset(0 0 var(--cut, 100%) 0); }
+html.swarm .tl-track[data-swarm-target][data-built], html.swarm-failsafe .tl-track { clip-path: none; }
+html.swarm .timeline > li[data-swarm-target] { transform: translate3d(0, var(--dy, 0px), 0) scale(.96); }
+html.swarm .timeline > li[data-swarm-target][data-built] { transform: translate3d(0, var(--dy, 0px), 0); }
+html.swarm-failsafe .timeline > li { transform: none; }
+.timeline > li[data-reorder] { transition: opacity 600ms var(--ease-out) !important; }
+.timeline > li[data-moving] { opacity: .5 !important; z-index: 2; position: relative; }   /* position follows the cursor frame by frame */
+
 /* Back to top */
 .to-top { position: fixed; right: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 22; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: var(--ring); opacity: 0; transform: translate3d(0, 12px, 0); pointer-events: none; transition: opacity 350ms var(--ease-out), transform 450ms var(--ease-out), box-shadow var(--t-micro) var(--ease), color var(--t-micro) var(--ease); }
 .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
@@ -267,7 +276,6 @@ html.reduced .tl-fill { transform: scaleY(1); }
 html.reduced .to-top { transform: none; }
 .row-links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: .7rem; }
 
-/* Printing: a clean light version for recruiters who print or save as PDF */
 @media print {
   .loader, .ambient, .swarm-canvas, .circuit, .giant, .progress, .to-top, .menu-btn, .skip, .icon-links, .site-header nav, .portrait-empty { display: none !important; }
   html, body { background: #fff !important; color: #111 !important; }

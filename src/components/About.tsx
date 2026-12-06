@@ -1,4 +1,5 @@
 import SplitText from "./SplitText";
+import Typed from "./Typed";
 import { about } from "../data/content";
 
 export default function About() {
@@ -6,8 +7,8 @@ export default function About() {
     <section className="section" id="about">
       <SplitText as="h2" text="About me" swarm />
       <div className="about-grid">
-        <div className="prose" data-swarm-target>
-          {about.paragraphs.map(p => <p key={p}>{p}</p>)}
+        <div className="prose">
+          {about.paragraphs.map(p => <Typed key={p} as="p" text={p} />)}
         </div>
         <div className="looking" data-swarm-target>
           <h3>{about.lookingTitle}</h3>
