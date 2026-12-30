@@ -707,15 +707,12 @@ export default function Projects() {
                       </span>
                     </div>
 
-                    {/* ==================================
+                    
+                                             {/* ==================================
                         IMAGE CAROUSEL
                     ================================== */}
 
                     <div className="project-media-browser">
-                      {activeMediaItems.length > 0 ? (
-                        <>
-                          <div className="project-media-heading">
-                                       <div className="project-media-browser">
                       {activeMediaItems.length > 0 ? (
                         <>
                           <div className="project-media-heading">
@@ -776,7 +773,6 @@ export default function Projects() {
                         </p>
                       )}
                     </div>
-                  </div>
 
                   {/* ==================================
                       RIGHT COLUMN / CASE STUDY DETAILS
