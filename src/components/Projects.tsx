@@ -773,7 +773,7 @@ export default function Projects() {
                         </p>
                       )}
                     </div>
-
+                  </div>
                   {/* ==================================
                       RIGHT COLUMN / CASE STUDY DETAILS
                   ================================== */}
