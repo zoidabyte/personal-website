@@ -1,22 +1,31 @@
-# FLOODNAV 2.0 — Case Study
+FLOODNAV 2.0
 
-## Overview
-A disaster-resilience robotics project combining a physical platform with a software dashboard.
+Category: Robotics / Disaster Resilience
 
-## Problem
-Remote operators need a way to interact with a platform and review available device and sensor information.
+FLOODNAV 2.0 is a Raspberry Pi-oriented robotics platform featuring a browser-based control and telemetry dashboard designed to support remote operation and situational monitoring.
 
-## Approach
-The repository includes a Python/Flask dashboard and components for control, camera streaming, GPS, and sensor telemetry. Describe the exact tested hardware configuration.
+The Problem
 
-## What it demonstrates
-- Hardware/software integration
-- Robotics control interface development
-- Sensor and telemetry integration
-- System-level engineering
+Disaster-response environments can be difficult and potentially hazardous to assess directly. Remotely operated robotic platforms can provide operators with access to camera feeds, location information, and system telemetry.
 
-## Contribution
-[VERIFY] Add exact subsystems and tasks personally completed. Do not claim autonomous navigation or field-validated rescue performance without evidence.
+Approach & Implementation
 
-## Evidence
-Add system photographs, dashboard screenshots, architecture notes, and test records in `media/` and `docs/`.
+The software uses a Python and Flask backend with an HTML, CSS, and JavaScript interface.
+
+Its documented components include:
+
+- Differential-drive motor control with directional and speed commands.
+- A watchdog mechanism that stops motors when control commands become stale.
+- OpenCV-based camera capture and MJPEG streaming.
+- Serial GPS communication with NMEA parsing and coordinate conversion.
+- System telemetry, including uptime, CPU temperature, and battery information.
+- Interface panels for LiDAR and YOLO-based object detection.
+- Diagnostic information and operational monitoring.
+
+Engineering Focus
+
+The project brings together robotics control, software interfaces, camera streaming, GPS processing, and hardware-oriented telemetry in one platform.
+
+The presence of software panels does not independently establish that every peripheral was connected or that every detection function achieved validated field performance.
+
+Technologies & Tools: Python, Flask, HTML, CSS, JavaScript, OpenCV, GPS/NMEA, Raspberry Pi, GPIO, YOLO.
