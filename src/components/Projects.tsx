@@ -715,4 +715,177 @@ export default function Projects() {
                       {activeMediaItems.length > 0 ? (
                         <>
                           <div className="project-media-heading">
-                   
+                                       <div className="project-media-browser">
+                      {activeMediaItems.length > 0 ? (
+                        <>
+                          <div className="project-media-heading">
+                            <span>PROJECT GALLERY</span>
+                            <span>
+                              {String(activeMediaItems.length).padStart(2, "0")}{" "}
+                              IMAGES
+                            </span>
+                          </div>
+
+                          <div className="project-media-carousel project-media-carousel-images">
+                            {activeMediaItems.map((media, index) => (
+                              <button
+                                key={`${activeProject.slug}-${media.src}`}
+                                type="button"
+                                className={`media-thumb ${
+                                  index === activeMediaIndex
+                                    ? "is-current"
+                                    : ""
+                                }`}
+                                onClick={() =>
+                                  setActiveMediaIndex(index)
+                                }
+                                aria-label={`Show ${media.label}`}
+                                aria-pressed={
+                                  index === activeMediaIndex
+                                }
+                              >
+                                <span className="media-thumb-art">
+                                  <img
+                                    src={media.src}
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                </span>
+
+                                <span className="media-thumb-copy">
+                                  <b>
+                                    {String(index + 1).padStart(2, "0")}
+                                  </b>
+                                  <span>{media.label}</span>
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+
+                          <p className="project-media-hint">
+                            Select an image to view it in the main
+                            project display. Use the left and right
+                            arrow keys to navigate.
+                          </p>
+                        </>
+                      ) : (
+                        <p className="project-media-hint">
+                          Additional project visuals are not available
+                          for this case study yet.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* ==================================
+                      RIGHT COLUMN / CASE STUDY DETAILS
+                  ================================== */}
+
+                  <div className="project-expanded-right">
+                    <p className="expanded-eyebrow">
+                      {activeProject.category}
+                      <span>/</span>
+                      CASE STUDY
+                    </p>
+
+                    <h3 id="expanded-project-title">
+                      {activeProject.title}
+                    </h3>
+
+                    <p className="expanded-overview">
+                      {activeProject.overview}
+                    </p>
+
+                    <div className="expanded-rule" />
+
+                    <div className="expanded-section">
+                      <span className="expanded-section-number">
+                        01
+                      </span>
+                      <div>
+                        <h4>The Problem</h4>
+                        <p>{activeProject.problem}</p>
+                      </div>
+                    </div>
+
+                    <div className="expanded-section">
+                      <span className="expanded-section-number">
+                        02
+                      </span>
+                      <div>
+                        <h4>Approach & Implementation</h4>
+                        <p>{activeProject.approach}</p>
+                      </div>
+                    </div>
+
+                    <div className="expanded-section">
+                      <span className="expanded-section-number">
+                        03
+                      </span>
+                      <div>
+                        <h4>My Contribution</h4>
+                        <p>{activeProject.contribution}</p>
+                      </div>
+                    </div>
+
+                    <div className="expanded-section">
+                      <span className="expanded-section-number">
+                        04
+                      </span>
+                      <div>
+                        <h4>What This Demonstrates</h4>
+                        <ul>
+                          {activeProject.demonstrates.map(
+                            (item, index) => (
+                              <li key={`${index}-${item}`}>
+                                {item}
+                              </li>
+                            )
+                          )}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="project-tech-dock">
+                      <div className="project-tech-group">
+                        <span className="dock-label">
+                          TECHNOLOGIES & TOOLS
+                        </span>
+
+                        <div className="tech-chips">
+                          {activeProject.technologies.map(
+                            (technology) => (
+                              <span key={technology}>
+                                {technology}
+                              </span>
+                            )
+                          )}
+                        </div>
+                      </div>
+
+                      {activeProject.repository && (
+                        <div className="project-action-dock">
+                          <a
+                            href={activeProject.repository}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <span className="action-glyph">
+                              ↗
+                            </span>
+                            <span>View Repository</span>
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
