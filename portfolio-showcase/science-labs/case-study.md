@@ -1,22 +1,27 @@
-# Science Laboratories Administration Website — Case Study
+Science Laboratories Administration Website
 
-## Overview
-A web platform for organizing science-laboratory information and administrative workflows.
+Category: Web Application Development
 
-## Problem
-Schedules, apparatus information, and administrative records can become fragmented across disconnected processes.
+A web-based administration platform designed to organize science laboratory information, scheduling, and apparatus-related records.
 
-## Approach
-The repository uses a React/Vite frontend and Firebase-related services. The project direction includes scheduling, apparatus information, and an administrative dashboard.
+The Problem
 
-## What it demonstrates
-- Web application development
-- Cloud-backed application integration
-- Information architecture
-- Administrative workflow design
+Laboratory schedules, apparatus information, and administrative records can become fragmented across disconnected processes, making coordination and information management more difficult.
 
-## Contribution
-[VERIFY] Confirm exact screens, Firebase services, data model, and personal implementation scope.
+Approach & Implementation
 
-## Evidence
-Add approved screenshots, data-flow diagrams, and technical notes in `media/` and `docs/`.
+The project focuses on a browser-based administrative interface developed using HTML, CSS, and JavaScript, with deployment through Vercel.
+
+Its documented scope includes:
+
+- Laboratory scheduling.
+- Laboratory and apparatus information.
+- Administrative dashboard interface.
+- Organized presentation of laboratory-related information.
+- A centralized interface for laboratory administration.
+
+Engineering Focus
+
+The project emphasizes frontend development, information architecture, and the organization of administrative workflows within an accessible web interface.
+
+Technologies & Tools: HTML, CSS, JavaScript, Vercel.
