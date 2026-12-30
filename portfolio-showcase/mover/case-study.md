@@ -1,27 +1,34 @@
-M.O.V.E.R.
+MO.V.E.R.
 
 MOisture Vermicompost Environment Regulator
 
-An Arduino-based automated moisture regulation system designed to maintain optimal moisture conditions in vermicomposting environments.
+Category: Embedded Systems / Environmental Automation
 
-The Challenge
+M.O.V.E.R. is an Arduino-based automated moisture regulation system designed to maintain suitable environmental conditions for vermicomposting.
 
-Manual moisture monitoring can lead to inconsistent watering and uneven moisture distribution, potentially affecting earthworm survival and composting efficiency.
+The Problem
 
-The Solution
+Manual moisture monitoring can result in inconsistent watering and uneven moisture distribution, potentially affecting earthworm survival and composting conditions.
 
-Developed a four-zone automated irrigation system using capacitive moisture sensors, Arduino Uno, ESP32, relay modules, and solenoid valves. The system monitors moisture levels and automatically regulates water distribution based on predefined thresholds, with Wi-Fi monitoring capabilities.
+Approach & Implementation
 
-My Role
+The system uses four capacitive moisture sensors to monitor four separate zones. An Arduino Uno processes sensor readings, converts them into calibrated moisture percentages, and controls water delivery through relay-driven solenoid valves.
 
-Lead Developer & Systems Engineer — responsible for approximately 98% of the project's development, including system architecture, hardware integration, embedded programming, experimentation, data analysis, and research documentation.
+An ESP32 provides a local Wi-Fi dashboard and communicates with the Arduino Uno through I²C. The system operates within a target moisture range of 70–80%, activating irrigation below 70% and stopping when the reading reaches 80%.
 
 Results & Recognition
 
-- 100% earthworm survival in the automated treatment.
-- 85.9% survival under manual care.
-- 1st Place — DSTF Research.
-- 3rd Place Overall — 5th Robolution.
-- DOST-TAPI Choice Award.
+A six-day experimental comparison recorded:
 
-Technologies: Arduino IDE · Arduino Uno · ESP32 · Embedded C/C++ · IoT · Electronics · Automation · Environmental Monitoring
+- Automated treatment: 390/390 earthworms survived (100%).
+- Manual control: 335/390 earthworms survived (85.9%).
+
+The experiment involved one automated bin and one control bin. These results represent the observed outcome of that comparison, not replicated proof of general causation.
+
+Recognition:
+
+- 1st Place — DSTF Research
+- 3rd Place Overall — 5th Robolution
+- DOST-TAPI Choice Award
+
+Technologies & Tools: Arduino IDE, Arduino Uno, ESP32, Embedded C/C++, Capacitive Moisture Sensors, Relay Modules, Solenoid Valves, I²C, IoT.
