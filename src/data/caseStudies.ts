@@ -1,10 +1,3 @@
-
-import type { StaticImageData } from "next/image";
-
-// ==========================================
-// PROJECT IMAGE IMPORTS
-// ==========================================
-
 // BENCH
 import benchMain from "../../portfolio-showcase/bench/media/Main@2x.png";
 import benchBrand from "../../portfolio-showcase/bench/media/Brand@2x.png";
