@@ -3,7 +3,7 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent } from "react";
 import SplitText from "./SplitText";
 import { caseStudies, type CaseStudy } from "../data/caseStudies";
 
-type Origin = { x: number; y: number; sx: number; sy: number };
+type Origin = { x: number; y: number; sx: number; sy: number; left: number; top: number; width: number; height: number };
 type ProjectPhase = "zoom" | "detail";
 type Slide = "visual" | "documentation" | "workflow";
 
@@ -78,7 +78,7 @@ function ProjectArtwork({
 
 export default function Projects() {
   const [activeProject, setActiveProject] = useState<CaseStudy | null>(null);
-  const [origin, setOrigin] = useState<Origin>({ x: 0, y: 0, sx: 0.2, sy: 0.2 });
+  const [origin, setOrigin] = useState<Origin>({ x: 0, y: 0, sx: 0.2, sy: 0.2, left: 0, top: 0, width: 0, height: 0 });
   const [phase, setPhase] = useState<ProjectPhase>("zoom");
   const [activeSlide, setActiveSlide] = useState<Slide>("visual");
 
@@ -92,16 +92,23 @@ export default function Projects() {
     const rect = event.currentTarget.getBoundingClientRect();
     const isNarrow = window.innerWidth <= 680;
     const isTiny = window.innerWidth <= 390;
-    const targetLeft = window.innerWidth * (isNarrow ? 0.07 : 0.2);
-    const targetTop = window.innerHeight * (isTiny ? 0.22 : isNarrow ? 0.26 : 0.18);
-    const targetWidth = window.innerWidth * (isNarrow ? 0.86 : 0.6);
-    const targetHeight = window.innerHeight * (isTiny ? 0.56 : isNarrow ? 0.48 : 0.64);
+    const maxWidth = window.innerWidth * (isNarrow ? 0.86 : 0.6);
+    const maxHeight = window.innerHeight * (isTiny ? 0.56 : isNarrow ? 0.48 : 0.64);
+    const aspectRatio = rect.width / rect.height;
+    const targetWidth = Math.min(maxWidth, maxHeight * aspectRatio);
+    const targetHeight = targetWidth / aspectRatio;
+    const targetLeft = (window.innerWidth - targetWidth) / 2;
+    const targetTop = (window.innerHeight - targetHeight) / 2;
 
     setOrigin({
       x: rect.left - targetLeft,
       y: rect.top - targetTop,
       sx: rect.width / targetWidth,
       sy: rect.height / targetHeight,
+      left: targetLeft,
+      top: targetTop,
+      width: targetWidth,
+      height: targetHeight,
     });
     setActiveSlide("visual");
     setPhase("zoom");
@@ -152,6 +159,10 @@ export default function Projects() {
     "--origin-y": `${origin.y}px`,
     "--origin-sx": origin.sx,
     "--origin-sy": origin.sy,
+    "--zoom-left": `${origin.left}px`,
+    "--zoom-top": `${origin.top}px`,
+    "--zoom-width": `${origin.width}px`,
+    "--zoom-height": `${origin.height}px`,
   } as CSSProperties;
 
   return (

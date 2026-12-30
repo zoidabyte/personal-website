@@ -165,10 +165,10 @@
 .project-zoom-rays { position: absolute; inset: 0; opacity: .36; background: repeating-conic-gradient(from 0deg at 50% 50%,transparent 0deg 9deg,rgba(134,180,224,.07) 9.3deg 9.6deg,transparent 10deg 18deg); mask-image: radial-gradient(ellipse at center,transparent 8%,#000 70%,transparent 100%); animation: projectRaysIn 650ms ease both; }
 .project-zoom-card {
   position: absolute;
-  left: 20vw;
-  top: 18vh;
-  width: 60vw;
-  height: 64vh;
+  left: var(--zoom-left);
+  top: var(--zoom-top);
+  width: var(--zoom-width);
+  height: var(--zoom-height);
   display: grid;
   grid-template-columns: minmax(0,1.08fr) minmax(220px,.92fr);
   overflow: hidden;
@@ -316,7 +316,7 @@
   .project-card-bottom { padding-top: .65rem; font-size: .55rem; }
   .project-card-arrow { width: 1.5rem; height: 1.5rem; }
   .project-modal-layer { padding: 2.5vh 2.5vw; }
-  .project-zoom-card { left: 7vw; top: 26vh; width: 86vw; height: 48vh; grid-template-columns: minmax(0,1fr); grid-template-rows: 1fr auto; }
+  .project-zoom-card { grid-template-columns: minmax(0,1fr); grid-template-rows: 1fr auto; }
   .project-zoom-art { border-right: 0; border-bottom: 1px solid rgba(134,180,224,.16); }
   .project-zoom-art .artwork-window { width: 70%; height: 72%; }
   .project-zoom-copy { padding: .85rem 1rem 1rem; }
@@ -359,7 +359,6 @@
   .project-card-title { font-size: .95rem; }
   .project-card-summary { font-size: .72rem; }
   .art-caption { display: none; }
-  .project-zoom-card { top: 22vh; height: 56vh; }
   .project-zoom-copy { padding: .65rem .8rem .8rem; }
   .project-zoom-copy h3 { font-size: 1.1rem; }
   .project-expanded-right h3 { font-size: 1.65rem; }
