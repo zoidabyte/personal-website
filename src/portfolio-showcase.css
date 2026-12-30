@@ -370,3 +370,78 @@
   }
 }
 html.reduced .project-modal-backdrop,html.reduced .project-zoom-card,html.reduced .project-zoom-rings,html.reduced .project-zoom-rays,html.reduced .project-expanded { animation: none !important; }
+
+
+.project-card-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Keep the M.O.V.E.R. hardware visible
+   in its portrait-oriented header image. */
+
+.art-mover .project-card-photo {
+  object-position: center 38%;
+}
+
+/* Zoom preview */
+
+.project-zoom-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0d151e;
+}
+
+/* Expanded project image */
+
+.expanded-project-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0d151e;
+}
+
+/* Horizontal image carousel */
+
+.project-media-carousel-images {
+  display: flex;
+  gap: .55rem;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: .15rem .05rem .55rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.project-media-carousel-images .media-thumb {
+  flex: 0 0 138px;
+  scroll-snap-align: start;
+}
+
+.project-media-carousel-images .media-thumb-art {
+  display: block;
+  aspect-ratio: 16 / 9;
+}
+
+.project-media-carousel-images .media-thumb-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Mobile */
+
+@media (max-width: 680px) {
+  .project-media-carousel-images .media-thumb {
+    flex-basis: 116px;
+  }
+}
